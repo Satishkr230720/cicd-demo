@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: Node.js CI
 
 on:
   push:
@@ -12,6 +12,7 @@ on:
 jobs:
 
   build:
+
     runs-on: ubuntu-latest
 
     steps:
@@ -19,16 +20,21 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Build
-        run: |
-          echo "Building application..."
-          ls -la
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
 
-      - name: Test
-        run: |
-          echo "Running tests..."
-          echo "Tests passed!"
+      - name: Install Dependencies
+        working-directory: app
+        run: npm ci
 
-      - name: Success
-        run: |
-          echo "CI Pipeline completed successfully!"
+      - name: Run Tests
+        working-directory: app
+        run: npm test
+
+      - name: Build Application
+        working-directory: app
+        run: npm run build
